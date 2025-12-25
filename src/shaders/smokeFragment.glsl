@@ -15,8 +15,8 @@ void main() {
     
     // Add some noise or variation here later for texture
     
-    // Light grey smoke color
-    vec3 color = vec3(0.8, 0.8, 0.8);
+    // Light bluish grey
+    vec3 color = vec3(0.8, 0.85, 0.9);
 
     gl_FragColor = vec4(color, alpha);
 }

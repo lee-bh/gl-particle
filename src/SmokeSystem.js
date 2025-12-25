@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import smokeVertexShader from './shaders/smokeVertex.glsl?raw';
 import smokeFragmentShader from './shaders/smokeFragment.glsl?raw';
 
@@ -97,17 +98,31 @@ export class SmokeSystem {
                 // Update Physics
 
                 // Buoyancy / Upward acceleration
-                p.vy += 0.2 * deltaTime;
+                p.vy += 0.1 * deltaTime; // Slower rise
 
-                // Drag (slow down over time)
-                p.vx *= 0.98;
-                p.vy *= 0.98;
-                p.vz *= 0.98;
+                // Drag
+                p.vx *= 0.99;
+                p.vy *= 0.99;
+                p.vz *= 0.99; // Less drag for flow
 
-                // Turbulence (Simple Sine/Cosine approximation)
+                // Turbulence dependent on height (Laminar to Turbulent)
+                // Laminar up to y=1.0, then chaotic
+                let turbulenceStrength = Math.max(0, p.y - 1.0);
+                turbulenceStrength = Math.min(1.0, turbulenceStrength * 0.5); // Ramp up
+
                 const time = this.material.uniforms.uTime.value;
-                p.vx += Math.sin(p.y * 2.0 + time) * 0.01;
-                p.vz += Math.cos(p.y * 2.0 + time * 0.8) * 0.01;
+
+                if (p.y > 0.5) {
+                    // Apply curl-like noise
+                    p.vx += Math.sin(p.y * 3.0 + time) * 0.05 * turbulenceStrength;
+                    p.vz += Math.cos(p.y * 3.0 + time * 0.8) * 0.05 * turbulenceStrength;
+
+                    // Added random noise for dispersion
+                    if (Math.random() < 0.05 * turbulenceStrength) {
+                        p.vx += (Math.random() - 0.5) * 0.5 * turbulenceStrength;
+                        p.vz += (Math.random() - 0.5) * 0.5 * turbulenceStrength;
+                    }
+                }
 
                 // Move
                 p.x += p.vx * deltaTime;
@@ -115,9 +130,9 @@ export class SmokeSystem {
                 p.z += p.vz * deltaTime;
 
                 // Expansion (dissipation)
-                const age = 1.0 - (p.life / p.maxLife); // 0 to 1
-                p.scale += 20.0 * deltaTime; // Grow
-                p.alpha = (1.0 - age) * 0.5; // Fade out
+                const age = 1.0 - (p.life / p.maxLife);
+                p.scale += 30.0 * deltaTime;
+                p.alpha = (1.0 - age) * 0.2; // Thinner, more transparent smoke
             }
 
             // Update Arrays
