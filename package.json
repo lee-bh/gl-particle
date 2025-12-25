@@ -1,0 +1,26 @@
+{
+  "name": "gl-particle",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lee-bh/gl-particle.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/lee-bh/gl-particle/issues"
+  },
+  "homepage": "https://github.com/lee-bh/gl-particle#readme",
+  "description": "",
+  "dependencies": {
+    "three": "^0.182.0",
+    "vite": "^7.3.0"
+  }
+}
